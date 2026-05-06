@@ -1,0 +1,107 @@
+services:
+  gateway:
+    image: phadkesharanmatrixcomsec/arc-gateway:1.0-alpine
+    ports:
+      - "5039:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Docker
+    networks:
+      - arc-network
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+        max_attempts: 3
+      placement:
+        constraints:
+          - node.labels.type == services
+
+  authentication:
+    image: phadkesharanmatrixcomsec/arc-authentication:hls-1.0-alpine
+    ports:
+      - "5174:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Docker
+      - ASPNETCORE_URLS=http://+:8080
+    networks:
+      - arc-network
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+        max_attempts: 3
+      placement:
+        constraints:
+          - node.labels.type == services
+
+  configuration:
+    image: phadkesharanmatrixcomsec/arc-configuration:hls-1.0-alpine
+    ports:
+      - "5011:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Docker
+      - ASPNETCORE_URLS=http://+:8080
+    networks:
+      - arc-network
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+        max_attempts: 3
+      placement:
+        constraints:
+          - node.labels.type == services
+
+  vpm:
+    image: phadkesharanmatrixcomsec/arc-vpm:hls-1.0-slim
+    ports:
+      - "5075:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Docker
+      - ASPNETCORE_URLS=http://+:8080
+    networks:
+      - arc-network
+    deploy:
+      replicas: 1
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+        max_attempts: 3
+      placement:
+        constraints:
+          - node.labels.type == services
+
+  arc-webclient:
+    image: phadkesharanmatrixcomsec/arc-webspa:hls-1.0-slim
+    ports:
+      - "4200:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Docker
+    networks:
+      - arc-network
+    deploy:
+      replicas: 1
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+        max_attempts: 3
+      placement:
+        constraints:
+          - node.labels.type == services
+
+networks:
+  arc-network:
+    external: true

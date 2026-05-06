@@ -1,0 +1,32 @@
+---
+- name: Configure Docker Swarm Node Labels
+  hosts: windows
+  gather_facts: false
+  tasks:
+    - name: Get swarm node ID
+      ansible.builtin.shell: docker info --format '{{.Swarm.NodeID}}'
+      register: node_id_result
+      changed_when: false
+
+    - name: Set node_id fact
+      ansible.builtin.set_fact:
+        node_id: "{{ node_id_result.stdout | trim }}"
+
+    - name: Label node as helper (infra services)
+      ansible.builtin.shell: "docker node update --label-add type=helper {{ node_id }}"
+      register: label_helper
+      changed_when: true
+
+    - name: Label node as services (microservices)
+      ansible.builtin.shell: "docker node update --label-add type=services {{ node_id }}"
+      register: label_services
+      changed_when: true
+
+    - name: Verify node labels
+      ansible.builtin.shell: "docker node inspect {{ node_id }} --format '{{json .Spec.Labels}}'"
+      register: node_labels
+      changed_when: false
+
+    - name: Show node labels
+      ansible.builtin.debug:
+        var: node_labels.stdout

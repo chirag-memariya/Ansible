@@ -1,0 +1,19 @@
+---
+- name: Initialize Docker Swarm on Windows
+  hosts: windows
+  gather_facts: false
+  tasks:
+    - name: Initialize swarm if not already active
+      ansible.builtin.shell: |
+        $state = docker info --format '{{.Swarm.LocalNodeState}}'
+        if ($state -ne "active") {
+          docker swarm init
+        } else {
+          Write-Output "Swarm already active"
+        }
+      register: swarm_init
+      changed_when: "'Swarm already active' not in swarm_init.stdout"
+
+    - name: Show swarm init result
+      ansible.builtin.debug:
+        var: swarm_init.stdout

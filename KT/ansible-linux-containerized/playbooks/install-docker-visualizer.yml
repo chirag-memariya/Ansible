@@ -1,0 +1,18 @@
+---
+- name: Deploy Docker Visualizer
+  hosts: linux
+  gather_facts: false
+  tasks:
+    - name: Deploy visualizer service
+      ansible.builtin.shell: |
+        if ! docker service ls --format "{{.Name}}" | grep -qx "visualizer"; then
+          docker service create --name visualizer --publish 8080:8080 --constraint node.role==manager dockersamples/visualizer
+        else
+          echo "Visualizer already deployed"
+        fi
+      register: visualizer_deploy
+      changed_when: "'Visualizer already deployed' not in visualizer_deploy.stdout"
+
+    - name: Show visualizer deployment result
+      ansible.builtin.debug:
+        var: visualizer_deploy.stdout

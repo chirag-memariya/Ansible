@@ -1,0 +1,41 @@
+---
+- name: Install Docker
+  ansible.builtin.import_playbook: install-docker.yml
+
+- name: Initialize Docker-Swarm
+  ansible.builtin.import_playbook: install-docker-swarm.yml
+
+- name: Configure Swarm Node Labels
+  ansible.builtin.import_playbook: configure-node.yml
+
+- name: Load Docker image
+  ansible.builtin.import_playbook: load-docker-images.yml
+
+# Infrastructure Services
+- name: Deploy Visualizer
+  ansible.builtin.import_playbook: install-docker-visualizer.yml
+
+- name: Deploy Postgres
+  ansible.builtin.import_playbook: ./docker-stack/create-postgres.yml
+
+- name: Deploy Keycloak
+  ansible.builtin.import_playbook: ./docker-stack/create-keycloak.yml
+
+- name: Deploy Mediamtx
+  ansible.builtin.import_playbook: ./docker-stack/create-mediamtx.yml
+
+# Microservices
+- name: Deploy Authentication WebAPI
+  ansible.builtin.import_playbook: ./microservices/create-authentication.yml
+
+- name: Deploy Configuration
+  ansible.builtin.import_playbook: ./microservices/create-configuration.yml
+
+- name: Deploy VPM
+  ansible.builtin.import_playbook: ./microservices/create-vpm.yml
+
+- name: Deploy Gateway
+  ansible.builtin.import_playbook: ./microservices/create-gateway.yml
+
+- name: Deploy Arc-WebSPA
+  ansible.builtin.import_playbook: ./microservices/create-arc-spa.yml

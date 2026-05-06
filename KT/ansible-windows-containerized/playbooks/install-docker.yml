@@ -1,0 +1,13 @@
+---
+- name: Install Docker on Windows
+  hosts: windows
+  gather_facts: false
+  tasks:
+    - name: Verify Docker is available
+      ansible.builtin.shell: docker --version
+      register: docker_version
+      changed_when: false
+
+    - name: Show Docker version
+      ansible.builtin.debug:
+        var: docker_version.stdout

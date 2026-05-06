@@ -1,0 +1,19 @@
+---
+- name: Initialize Docker Swarm on Linux
+  hosts: linux
+  gather_facts: false
+  tasks:
+    - name: Initialize swarm if not already active
+      ansible.builtin.shell: |
+        state=$(docker info --format '{{.Swarm.LocalNodeState}}')
+        if [ "$state" != "active" ]; then
+          docker swarm init
+        else
+          echo "Swarm already active"
+        fi
+      register: swarm_init
+      changed_when: "'Swarm already active' not in swarm_init.stdout"
+
+    - name: Show swarm init result
+      ansible.builtin.debug:
+        var: swarm_init.stdout

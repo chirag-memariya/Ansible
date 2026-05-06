@@ -1,0 +1,22 @@
+---
+- name: Deploy Keycloak Stack
+  hosts: linux
+  gather_facts: false
+  tasks:
+    - name: Ensure deploy directory exists
+      ansible.builtin.file:
+        path: /opt/deploy/stacks
+        state: directory
+
+    - name: Copy Keycloak stack file
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/keycloak-stack.yml"
+        dest: /opt/deploy/stacks/keycloak-stack.yml
+
+    - name: Deploy Keycloak stack
+      ansible.builtin.shell: docker stack deploy -c /opt/deploy/stacks/keycloak-stack.yml arc-infra
+      register: stack_result
+
+    - name: Show deploy result
+      ansible.builtin.debug:
+        var: stack_result.stdout

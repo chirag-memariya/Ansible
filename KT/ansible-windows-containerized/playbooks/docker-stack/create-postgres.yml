@@ -1,0 +1,33 @@
+---
+- name: Deploy Postgres Stack
+  hosts: windows
+  gather_facts: false
+  tasks:
+    - name: Ensure deploy directory exists
+      ansible.builtin.file:
+        path: C:\deploy\stacks
+        state: directory
+
+    - name: Copy Postgres stack file
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/postgres-stack.yml"
+        dest: C:\deploy\stacks\postgres-stack.yml
+
+    - name: Ensure arc-network overlay exists
+      ansible.builtin.shell: |
+        $networks = docker network ls --format "{{.Name}}"
+        if ($networks -notcontains "arc-network") {
+          docker network create --driver overlay arc-network
+        } else {
+          Write-Output "arc-network already exists"
+        }
+      register: network_result
+      changed_when: "'arc-network already exists' not in network_result.stdout"
+
+    - name: Deploy Postgres stack
+      ansible.builtin.shell: docker stack deploy -c C:\deploy\stacks\postgres-stack.yml arc-infra
+      register: stack_result
+
+    - name: Show deploy result
+      ansible.builtin.debug:
+        var: stack_result.stdout

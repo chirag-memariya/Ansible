@@ -1,0 +1,26 @@
+---
+- name: Load Docker images on Linux
+  hosts: linux
+  gather_facts: false
+  vars:
+    images:
+      - postgres:latest
+      - quay.io/keycloak/keycloak:latest
+      - bluenviron/mediamtx:latest
+      - phadkesharanmatrixcomsec/arc-gateway:1.0-alpine
+      - phadkesharanmatrixcomsec/arc-authentication:hls-1.0-alpine
+      - phadkesharanmatrixcomsec/arc-configuration:hls-1.0-alpine
+      - phadkesharanmatrixcomsec/arc-vpm:hls-1.0-slim
+      - phadkesharanmatrixcomsec/arc-webspa:hls-1.0-slim
+  tasks:
+    - name: Pull all application images
+      ansible.builtin.shell: "docker pull {{ item }}"
+      loop: "{{ images }}"
+      register: pull_results
+
+    - name: Show pull results
+      ansible.builtin.debug:
+        msg: "{{ item.stdout_lines | last }}"
+      loop: "{{ pull_results.results }}"
+      loop_control:
+        label: "{{ item.item }}"

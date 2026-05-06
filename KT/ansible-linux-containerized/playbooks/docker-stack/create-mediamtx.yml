@@ -1,0 +1,27 @@
+---
+- name: Deploy Mediamtx Stack
+  hosts: linux
+  gather_facts: false
+  tasks:
+    - name: Ensure deploy directory exists
+      ansible.builtin.file:
+        path: /opt/deploy/stacks
+        state: directory
+
+    - name: Copy Mediamtx stack file
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/mediamtx-stack.yml"
+        dest: /opt/deploy/stacks/mediamtx-stack.yml
+
+    - name: Copy Mediamtx config file
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/mediamtx.yml"
+        dest: /opt/deploy/stacks/mediamtx.yml
+
+    - name: Deploy Mediamtx stack
+      ansible.builtin.shell: docker stack deploy -c /opt/deploy/stacks/mediamtx-stack.yml arc-infra
+      register: stack_result
+
+    - name: Show deploy result
+      ansible.builtin.debug:
+        var: stack_result.stdout

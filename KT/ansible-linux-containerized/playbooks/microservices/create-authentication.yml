@@ -1,0 +1,22 @@
+---
+- name: Deploy Authentication WebAPI
+  hosts: linux
+  gather_facts: false
+  tasks:
+    - name: Ensure deploy directory exists
+      ansible.builtin.file:
+        path: /opt/deploy/stacks
+        state: directory
+
+    - name: Copy microservices stack file
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/microservices-stack.yml"
+        dest: /opt/deploy/stacks/microservices-stack.yml
+
+    - name: Deploy microservices stack (includes authentication)
+      ansible.builtin.shell: docker stack deploy -c /opt/deploy/stacks/microservices-stack.yml arc-services
+      register: stack_result
+
+    - name: Show deploy result
+      ansible.builtin.debug:
+        var: stack_result.stdout

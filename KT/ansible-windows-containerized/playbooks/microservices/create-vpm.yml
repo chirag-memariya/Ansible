@@ -1,0 +1,23 @@
+---
+- name: Deploy VPM Service
+  hosts: windows
+  gather_facts: false
+  tasks:
+    - name: Ensure deploy directory exists
+      ansible.builtin.file:
+        path: C:\deploy\stacks
+        state: directory
+
+    - name: Copy microservices stack file
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/microservices-stack.yml"
+        dest: C:\deploy\stacks\microservices-stack.yml
+
+    - name: Update VPM service only
+      ansible.builtin.shell: docker service update --image phadkesharanmatrixcomsec/arc-vpm:hls-1.0-slim arc-services_vpm
+      register: svc_result
+      ignore_errors: true
+
+    - name: Show update result
+      ansible.builtin.debug:
+        var: svc_result.stdout
